@@ -12,6 +12,7 @@ This wiki is the practical side: how to install it, configure it, and fix it whe
 - [[AI Models]]: LM Studio, Ollama, which models and why
 - [[World of Darkness Books]]: getting rule books into RAG
 - [[Architecture]]: what each container does and how they talk
+- [[Security]]: logins, sessions, rate limits, the public site
 - [[Troubleshooting]]: known problems and fixes
 - [[Development and CI]]: tests, CI checks, security scanning
 
@@ -20,7 +21,7 @@ This wiki is the practical side: how to install it, configure it, and fix it whe
 | | |
 |---|---|
 | Version | 0.8.0, working towards 0.9 (see the [roadmap](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.9.md)) |
-| Backend | Flask + PostgreSQL 16, ChromaDB for memory/RAG, Redis |
+| Backend | Flask on gunicorn + PostgreSQL 16, ChromaDB (bge-m3) for memory/RAG, Redis |
 | Frontend | React (served through nginx on port 80) |
 | LLM | LM Studio on the host (`localhost:1234`), Ollama on the host (`localhost:11434`) |
 | Tested on | Linux (Arch-based) with an NVIDIA RTX 4080 SUPER, 16 GB VRAM |

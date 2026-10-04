@@ -1,0 +1,39 @@
+# Security
+
+How logins, sessions and the public site are protected. The full technical description is [`docs/SECURITY_MODEL.md`](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/SECURITY_MODEL.md). To report a vulnerability, see [`SECURITY.md`](https://github.com/Somnius/shadowrealms-ai/blob/main/SECURITY.md).
+
+## Accounts
+
+- Registration is **invite only** (`backend/invites.json`, see [[Configuration]]). Invite codes are claimed atomically, and guessing them is rate limited.
+- Passwords: at least 12 characters, at most 72 bytes, not on a list of ~2,300 common passwords, and not your username or email. Stored with bcrypt (cost 12).
+- Wrong username and wrong password get the same answer in the same time, so nobody can find out which accounts exist by logging in.
+
+## Brute force
+
+- **Lockouts** that back off but always expire (at most 15–60 minutes): per account + address, per account, per address, and per address for wrong invite codes.
+- Addresses an account has signed in from in the last 90 days skip the account-wide lock, so someone who knows your username can't keep you locked out.
+- **Rate limits** on login, registration, password changes, AI requests, messages and dice. You get a clear "try again in N seconds" message, not a logout.
+- Admins can lift a lock: `POST /api/admin/auth/unlock` (or see the docs for the Redis command).
+
+## Sessions
+
+- Short access token in the browser plus a **refresh token in an HttpOnly cookie** that only the auth endpoints receive. Each refresh token works once; reusing an old one ends that whole login.
+- **Log out** really logs out (the token is revoked on the server). **Sign out everywhere** revokes every session.
+- Changing your password, being banned or deactivated, or a role change ends all your sessions immediately (a database trigger bumps your token version).
+- Every login, failed login and lockout is recorded (`auth_events`, readable by admins).
+
+## The public site
+
+`https://srai.srv-box.com` goes through the DietPi's nginx (TLS, security headers) to this machine. During the preview it has an extra **gate**: open `https://srai.srv-box.com/__gate`, enter the preview credentials once, and a cookie lets you through for 30 days. The app's own login is separate. The gate is removed by deleting one block in the DietPi's `proxy-srai.conf`.
+
+## The machine
+
+- Only nginx (:80) is reachable from the network; the database, Redis, ChromaDB and the backend listen on localhost.
+- The backend runs on gunicorn with debug off and refuses to start in production with weak secrets.
+- Errors never include internal details; API responses aren't cached.
+
+## Game integrity
+
+- Dice are rolled and posted by the server, so a dice card in the chat is always a real roll.
+- Only the AI (with a one-time grant issued alongside a real reply) or an admin can post as the Storyteller.
+- OOC-room moderation can't be talked out of a verdict by text inside the message.

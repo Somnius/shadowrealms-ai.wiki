@@ -1,43 +1,57 @@
 # Architecture
 
-Seven containers from `docker-compose.yml`, plus two LLM servers on the host.
+Seven containers from `docker-compose.yml`, two LLM servers on the host, and (optionally) a reverse proxy in front for public access.
 
 ```
- browser ──► nginx :80 ──┬──► frontend :3000 (React dev server)
-                         └──► backend :5000 (Flask, /api/*)
-                                  │
-         ┌────────────────────────┼─────────────────────────────┐
-         ▼                        ▼                             ▼
-  postgresql :5432          chromadb :8000              monitoring :8001
-  (users, campaigns,        (memory, rule book RAG)     (CPU/RAM/GPU stats →
-   characters, messages)                                 data/logs/system_status.json)
-         redis :6379
+ internet ──► DietPi nginx (TLS, preview gate) ──► this machine
+ LAN ─────────────────────────────────────────────► nginx :80 ──┬──► frontend :3000 (React)
+                                                                  └──► backend 127.0.0.1:5000
+                                                                       (Flask on gunicorn, /api/*,
+                                                                        live updates over SSE)
+                                                                           │
+        ┌───────────────────────┬─────────────────────┬────────────────────┼────────────────────┐
+        ▼                       ▼                     ▼                    ▼                    ▼
+ postgresql :5432        chromadb :8000           redis :6379        monitoring :8001     Laya classifier
+ (users, chronicles,     (memory + rule books,    (rate limits,      (CPU/RAM/GPU →        (ONNX on CPU,
+  characters, messages,   bge-m3 embeddings)       lockouts,          system_status.json)   inside backend)
+  dice, auth tables)                               SSE tickets)
 
-  host: LM Studio :1234 (chat + embeddings)   Ollama :11434 (llama3.2:3b)
+ host: LM Studio :1234 (Storyteller models + bge-m3 embeddings)   Ollama :11434 (llama3.2:3b utility)
 ```
+
+Only nginx (:80) is reachable from the network. Postgres, Redis, ChromaDB, monitoring, the frontend dev server and the backend listen on 127.0.0.1 only. (Docker writes its own firewall rules for published ports, so ufw alone doesn't protect them; the compose file binds them to localhost.)
 
 ## Containers
 
 | Service | Notes |
 |---|---|
-| `nginx` | Host network. `/` goes to the frontend, `/api/` to the backend. Config in `nginx/nginx.conf` |
-| `frontend` | React dev server. Source is mounted, so changes reload live |
-| `backend` | Flask on the host network so it can reach the host LLMs on `localhost`. Source is mounted; restart the container after Python changes |
+| `nginx` | Host network. `/` → frontend, `/api/` → backend (90 s read timeout for AI replies), the SSE path unbuffered. Trusts `X-Forwarded-For` only from the DietPi proxy. Config in `nginx/nginx.conf` |
+| `frontend` | React app (router, design system, EN/EL) |
+| `backend` | Flask on **gunicorn** (2 workers × 48 threads, gthread), bound to 127.0.0.1 on the host network so it can reach the host LLMs. `APP_SERVER=flask` gives the old dev server |
 | `postgresql` | Postgres 16. On first start it loads `backend/init_postgresql_schema.sql` |
-| `chromadb` | Data in `data/vector_db` |
-| `redis` | Cache |
-| `monitoring` | Writes `data/logs/system_status.json`. The backend waits for that file before it starts. Needs the NVIDIA runtime for GPU stats |
+| `chromadb` | Data in `data/vector_db`. All collections use bge-m3 |
+| `redis` | Rate limits, login lockouts, one-time SSE tickets |
+| `monitoring` | Writes `data/logs/system_status.json`; needs the NVIDIA container runtime for GPU stats |
+
+## Live chat updates
+
+The browser swaps its login token for a 60-second, one-time **ticket** (`POST /api/campaigns/<id>/events/ticket`), then opens `GET /api/campaigns/<id>/events?ticket=…` (server-sent events). A database trigger bumps a per-chronicle counter on every message change; each stream polls that one row and tells the browser which room changed, and the browser fetches the new messages. If the stream fails, the browser falls back to polling every 5 seconds.
+
+## Dice
+
+Rolls are made on the server (`/api/campaigns/<id>/roll`, `/reroll`, `/rouse`) and the server also posts the dice animation marker and the result line to the room, in the same transaction. Clients can't post dice rows themselves, so a dice card in the chat is always a real roll.
 
 ## Database schema
 
-The full schema is `backend/init_postgresql_schema.sql` (24 tables). On every start the backend also runs `migrate_db()` in `backend/database.py`, which adds newer columns and tables if they are missing. On a database created from the schema file that's a no-op, and CI checks exactly that.
+The full schema is `backend/init_postgresql_schema.sql`. On startup the backend also runs `migrate_db()` in `backend/database.py`, which adds newer columns and tables if they are missing. Each of those checks runs **once per process** (an `ALTER TABLE … IF NOT EXISTS` still takes an exclusive lock in Postgres, so running them per request used to deadlock concurrent requests). CI checks that the schema file plus `migrate_db()` twice produce the identical `pg_dump`.
 
-The backend uses `RealDictCursor`, so rows are dicts. Read columns by name (`row['role']`), never by position or tuple unpacking.
+Rows are dicts (`RealDictCursor`): read columns by name. The JWT identity is a string: `int(get_jwt_identity())` before comparing with ids.
 
 ## Where things live
 
-- `backend/routes/`: API endpoints (auth, users, admin, campaigns, characters, locations, messages, dice, ai, rule_books)
-- `backend/services/`: LLM router, RAG, embeddings, dice, OOC moderation, mail, GPU monitor
-- `frontend/src/SimpleApp.js`: most of the UI
+- `backend/routes/`: API endpoints (auth, users, admin, campaigns, characters, locations, messages, dice, ai, events, rule_books)
+- `backend/services/`: AI roles/providers, language, classifier, Storyteller prompt, RAG/vector store, dice engines (`wod_dice.py` classic, `v5_dice.py`), auth security
+- `frontend/src/app/`: shell, router, auth; `frontend/src/features/`: play, chat, dice, chronicles, profile; `frontend/src/design/`: tokens, glyphs, components, atmosphere; `frontend/src/i18n/`: English and Greek
+- `ml/laya/`: classifier training pipeline (the model itself is in `data/laya/model/`)
 - `books/`: rule book scripts
 - `data/`: runtime data (gitignored)
