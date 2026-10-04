@@ -7,6 +7,7 @@ This wiki is the practical side: how to install it, configure it, and fix it whe
 ## Pages
 
 - [[Installation]]: fresh install from zero, step by step
+- [[Rules Editions]]: Classic (oWoD Revised) vs V5, dice and characters
 - [[Configuration]]: the `.env` file and invite codes
 - [[AI Models]]: LM Studio, Ollama, which models and why
 - [[World of Darkness Books]]: getting rule books into RAG
@@ -18,7 +19,7 @@ This wiki is the practical side: how to install it, configure it, and fix it whe
 
 | | |
 |---|---|
-| Version | 0.8.0 |
+| Version | 0.8.0, working towards 0.9 (see the [roadmap](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.9.md)) |
 | Backend | Flask + PostgreSQL 16, ChromaDB for memory/RAG, Redis |
 | Frontend | React (served through nginx on port 80) |
 | LLM | LM Studio on the host (`localhost:1234`), Ollama on the host (`localhost:11434`) |
