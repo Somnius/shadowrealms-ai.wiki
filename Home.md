@@ -4,6 +4,19 @@ ShadowRealms AI is a self-hosted web app for playing tabletop RPGs (mainly World
 
 This wiki is the practical side: how to install it, configure it, and fix it when it breaks. Design notes and history live in the repo under [`docs/`](https://github.com/Somnius/shadowrealms-ai/tree/main/docs) and in [`SHADOWREALMS_AI_COMPLETE.md`](https://github.com/Somnius/shadowrealms-ai/blob/main/SHADOWREALMS_AI_COMPLETE.md).
 
+## A look inside
+
+![Play view: a V5 chronicle with the AI Storyteller and dice cards](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/play-v5.webp)
+
+| | | |
+|---|---|---|
+| ![Login](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/login-desktop.webp) | ![Chronicle hall](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/hall.webp) | ![Bestial failure](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/dice-bestial-failure.webp) |
+| Login | Chronicle hall | A V5 bestial failure |
+| ![V5 character sheet](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/character-sheet-v5.webp) | ![Greek interface](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/play-greek.webp) | ![Theme preview](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/screenshots/v0.9/showcase-hero.webp) |
+| V5 character sheet | Greek interface | Theme preview (`/showcase`) |
+
+More screenshots: [assets/screenshots/v0.9](https://github.com/Somnius/shadowrealms-ai/tree/main/assets/screenshots/v0.9).
+
 ## Pages
 
 - [[Installation]]: fresh install from zero, step by step
@@ -20,7 +33,8 @@ This wiki is the practical side: how to install it, configure it, and fix it whe
 
 | | |
 |---|---|
-| Version | 0.8.0, working towards 0.9 (see the [roadmap](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.9.md)) |
+| Version | 0.9.1 ([changelog](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/CHANGELOG.md), [roadmap](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.9.md)) |
+| Live instance | https://srai.srv-box.com |
 | Backend | Flask on gunicorn + PostgreSQL 16, ChromaDB (bge-m3) for memory/RAG, Redis |
 | Frontend | React (served through nginx on port 80) |
 | LLM | LM Studio on the host (`localhost:1234`), Ollama on the host (`localhost:11434`) |

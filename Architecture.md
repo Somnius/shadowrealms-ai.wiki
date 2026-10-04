@@ -3,7 +3,7 @@
 Seven containers from `docker-compose.yml`, two LLM servers on the host, and (optionally) a reverse proxy in front for public access.
 
 ```
- internet ──► DietPi nginx (TLS, preview gate) ──► this machine
+ internet ──► reverse proxy (TLS) ─────────────► this machine
  LAN ─────────────────────────────────────────────► nginx :80 ──┬──► frontend :3000 (React)
                                                                   └──► backend 127.0.0.1:5000
                                                                        (Flask on gunicorn, /api/*,
@@ -25,7 +25,7 @@ Only nginx (:80) is reachable from the network. Postgres, Redis, ChromaDB, monit
 
 | Service | Notes |
 |---|---|
-| `nginx` | Host network. `/` → frontend, `/api/` → backend (90 s read timeout for AI replies), the SSE path unbuffered. Trusts `X-Forwarded-For` only from the DietPi proxy. Config in `nginx/nginx.conf` |
+| `nginx` | Host network. `/` → frontend, `/api/` → backend (90 s read timeout for AI replies), the SSE path unbuffered. Trusts `X-Forwarded-For` only from the reverse proxy in front of it. Config in `nginx/nginx.conf` |
 | `frontend` | React app (router, design system, EN/EL) |
 | `backend` | Flask on **gunicorn** (2 workers × 48 threads, gthread), bound to 127.0.0.1 on the host network so it can reach the host LLMs. `APP_SERVER=flask` gives the old dev server |
 | `postgresql` | Postgres 16. On first start it loads `backend/init_postgresql_schema.sql` |

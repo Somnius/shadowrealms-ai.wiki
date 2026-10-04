@@ -105,7 +105,7 @@ nginx listens on port 80 on all interfaces. If your machine runs a firewall, all
 sudo ufw allow from 192.168.1.0/24 to any port 80 proto tcp comment 'ShadowRealms AI'
 ```
 
-Use your own subnet. Then open `http://<server-ip>` from the other device. Don't expose it to the internet without HTTPS in front; the backend runs Flask's development server.
+Use your own subnet. Then open `http://<server-ip>` from the other device. If you expose it to the internet, put HTTPS in front of it (a reverse proxy with a certificate); the app itself serves plain HTTP on port 80.
 
 ## 9. Rule books (optional)
 

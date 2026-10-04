@@ -24,7 +24,7 @@ How logins, sessions and the public site are protected. The full technical descr
 
 ## The public site
 
-`https://srai.srv-box.com` goes through the DietPi's nginx (TLS, security headers) to this machine. During the preview it has an extra **gate**: open `https://srai.srv-box.com/__gate`, enter the preview credentials once, and a cookie lets you through for 30 days. The app's own login is separate. The gate is removed by deleting one block in the DietPi's `proxy-srai.conf`.
+The maintainer's instance at `https://srai.srv-box.com` goes through a reverse proxy (TLS, HSTS) to the machine running the stack. There's no extra gate in front of it anymore (removed on 2026-10-04): everything is behind the app's own login, invite-only registration, rate limits and lockouts described above. If you run your own public instance, put HTTPS in front of it the same way.
 
 ## The machine
 
