@@ -30,6 +30,7 @@ More screenshots: [assets/screenshots/v0.9](https://github.com/Somnius/shadowrea
 - [[Security]]: logins, sessions, rate limits, the public site
 - [[Troubleshooting]]: known problems and fixes
 - [[Development and CI]]: tests, CI checks, security scanning
+- [[Tech Stack]]: the AI models, technologies and tools used
 
 ## Quick facts
 
