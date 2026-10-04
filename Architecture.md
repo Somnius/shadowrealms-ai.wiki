@@ -4,7 +4,7 @@ Seven containers from `docker-compose.yml`, two LLM servers on the host, and (op
 
 ```
  internet ──► reverse proxy (TLS) ─────────────► this machine
- LAN ─────────────────────────────────────────────► nginx :80 ──┬──► frontend :3000 (React)
+ LAN ─────────────────────────────────────────────► nginx :80 ──┬──► frontend/build (static, Vite)
                                                                   └──► backend 127.0.0.1:5000
                                                                        (Flask on gunicorn, /api/*,
                                                                         live updates over SSE)
@@ -26,10 +26,10 @@ Only nginx (:80) is reachable from the network. Postgres, Redis, ChromaDB, monit
 | Service | Notes |
 |---|---|
 | `nginx` | Host network. `/` → frontend, `/api/` → backend (90 s read timeout for AI replies), the SSE path unbuffered. Trusts `X-Forwarded-For` only from the reverse proxy in front of it. Config in `nginx/nginx.conf` |
-| `frontend` | React app (router, design system, EN/EL) |
+| `frontend` | Dev profile only (`--profile dev`): the Vite dev server on :3000, and the image `./scripts/build-frontend.sh` builds with. In production nginx serves `frontend/build` directly |
 | `backend` | Flask on **gunicorn** (2 workers × 48 threads, gthread), bound to 127.0.0.1 on the host network so it can reach the host LLMs. `APP_SERVER=flask` gives the old dev server |
 | `postgresql` | Postgres 16. On first start it loads `backend/init_postgresql_schema.sql` |
-| `chromadb` | Data in `data/vector_db`. All collections use bge-m3 |
+| `chromadb` | `chromadb/chroma:1.5.9`, data in `data/vector_db`. All collections use bge-m3 |
 | `redis` | Rate limits, login lockouts, one-time SSE tickets |
 | `monitoring` | Writes `data/logs/system_status.json`; needs the NVIDIA container runtime for GPU stats |
 

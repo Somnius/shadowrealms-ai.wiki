@@ -35,10 +35,10 @@ More screenshots: [assets/screenshots/v0.9](https://github.com/Somnius/shadowrea
 
 | | |
 |---|---|
-| Version | 0.9.1 ([changelog](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/CHANGELOG.md), [roadmap](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.9.md)) |
+| Version | 0.10.0 ([changelog](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/CHANGELOG.md), [roadmap](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.10.md)) |
 | Live instance | https://srai.srv-box.com |
-| Backend | Flask on gunicorn + PostgreSQL 16, ChromaDB (bge-m3) for memory/RAG, Redis |
-| Frontend | React (served through nginx on port 80) |
+| Backend | Python 3.12, Flask on gunicorn + PostgreSQL 16, ChromaDB 1.5.9 (bge-m3) for memory/RAG, Redis |
+| Frontend | React 18 built with Vite, react-router 7 (static build served by nginx on port 80) |
 | LLM | LM Studio on the host (`localhost:1234`), Ollama on the host (`localhost:11434`) |
 | Tested on | Linux (Arch-based) with an NVIDIA RTX 4080 SUPER, 16 GB VRAM |
 | License | MIT |

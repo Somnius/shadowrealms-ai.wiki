@@ -8,17 +8,17 @@
 |---|---|
 | Python | `compileall` on all Python, plus `ruff` limited to real errors (syntax errors, undefined names). No style rules |
 | PostgreSQL schema | Loads `backend/init_postgresql_schema.sql` into Postgres 16 and runs `migrate_db()` twice. Catches a missing or broken schema |
-| Backend unit tests | 250+ pytest tests in `backend/tests/unit` (dice engines, auth, classifier, prompt budget, live events...) |
-| Frontend | `npm ci`, the Jest tests (360+), and a production build |
+| Backend unit tests | ~390 pytest tests in `backend/tests/unit` (dice engines, dice pools, auth, chat actions, Laya evaluation, classifier, prompt budget, live events...) |
+| Frontend | Node 22: `npm ci`, the Jest tests (~470), `npm run lint` (fails on any warning) and a Vite production build |
 
-The build runs with `CI=false`, because react-scripts would otherwise treat the existing lint warnings as errors. The warnings still show in the log.
+The frontend moved from Create React App to Vite in 0.10.0. Jest runs on its own (`frontend/jest.config.js`) and ESLint 9 uses a flat config.
 
 ## Running the same checks locally
 
 ```bash
 # frontend tests (inside the frontend image, nothing to install on the host)
-docker run --rm --cpus 8 -v "$PWD/frontend/src:/app/src:ro" shadowrealms-ai-frontend \
-  sh -c 'CI=true npx react-scripts test --watchAll=false'
+./scripts/run-frontend-tests.sh
+# after a dependency change, rebuild the image first: docker compose --profile dev build frontend
 
 # python errors
 docker run --rm -v "$PWD":/src:ro -w /src python:3.12-slim \

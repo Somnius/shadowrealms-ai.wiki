@@ -53,7 +53,7 @@ Rebuild the frontend: `./scripts/build-frontend.sh`. If you edited `nginx/nginx.
 
 ## "Too many attempts" / locked out at login
 
-Lockouts always expire (15–60 minutes). An admin can lift one right away with `POST /api/admin/auth/unlock`. Addresses you've signed in from before aren't affected by the account-wide lock. See [[Security]].
+Lockouts always expire (15–60 minutes). An admin can lift one right away in Admin → Logins & lockouts. Addresses you've signed in from before aren't affected by the account-wide lock. See [[Security]].
 
 ## Everyone was logged out after an update
 
