@@ -1,3 +1,5 @@
+![ShadowRealms AI](https://raw.githubusercontent.com/Somnius/shadowrealms-ai/main/assets/logos/shadowrealms-banner.png)
+
 # ShadowRealms AI Wiki
 
 ShadowRealms AI is a self-hosted web app for playing tabletop RPGs (mainly World of Darkness) with an AI Storyteller. Everything runs on your own machine: Docker for the app, and a local LLM through LM Studio (plus Ollama as a small helper model).
