@@ -46,3 +46,15 @@ nginx listens on all interfaces, so it's usually the firewall. Allow port 80 fro
 ## Backend Python changes don't apply
 
 The source is mounted but Flask runs without the reloader. Run `docker compose restart backend`.
+
+## The page is blank after an update, or JS/CSS "refused" in the console
+
+Rebuild the frontend: `./scripts/build-frontend.sh`. If you edited `nginx/nginx.conf`, recreate nginx (`docker compose up -d --force-recreate nginx`): the config is mounted as a single file, and an edited copy isn't seen by a plain reload.
+
+## "Too many attempts" / locked out at login
+
+Lockouts always expire (15–60 minutes). An admin can lift one right away with `POST /api/admin/auth/unlock`. Addresses you've signed in from before aren't affected by the account-wide lock. See [[Security]].
+
+## Everyone was logged out after an update
+
+Logins issued before the security update don't carry the new token version and are rejected once. Sign in again.

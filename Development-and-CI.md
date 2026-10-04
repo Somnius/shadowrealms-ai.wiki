@@ -8,7 +8,8 @@
 |---|---|
 | Python | `compileall` on all Python, plus `ruff` limited to real errors (syntax errors, undefined names). No style rules |
 | PostgreSQL schema | Loads `backend/init_postgresql_schema.sql` into Postgres 16 and runs `migrate_db()` twice. Catches a missing or broken schema |
-| Frontend | `npm ci`, the Jest tests, and a production build |
+| Backend unit tests | 250+ pytest tests in `backend/tests/unit` (dice engines, auth, classifier, prompt budget, live events...) |
+| Frontend | `npm ci`, the Jest tests (360+), and a production build |
 
 The build runs with `CI=false`, because react-scripts would otherwise treat the existing lint warnings as errors. The warnings still show in the log.
 

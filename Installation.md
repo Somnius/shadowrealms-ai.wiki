@@ -9,6 +9,7 @@ This is the full fresh install, the same steps used for the 0.8.0 setup on a cle
 - [LM Studio](https://lmstudio.ai/) installed on the host, with its `lms` command line tool
 - [Ollama](https://ollama.com/) installed on the host (on Arch: `sudo pacman -S ollama-cuda`)
 - Around 20 GB free disk for images and models, plus whatever your rule book PDFs take
+- Models: `llama-krikri-8b-instruct` (Storyteller, writes clean Greek) and `text-embedding-bge-m3` (embeddings) in LM Studio; see [[AI Models]]
 
 ## 1. Clone
 
@@ -52,13 +53,14 @@ Each code has a `type` (`admin` or `player`) and `max_uses`. Keep one admin code
 
 ```bash
 lms server start
-lms get gemma-4-e2b --gguf -y        # chat model (Storyteller)
-lms load google/gemma-4-e2b -y
+lms get gemma-4-e2b --gguf -y        # small English chat model (optional)
+lms load llama-krikri-8b-instruct -y # Storyteller (English and Greek)
+lms load text-embedding-bge-m3 -y    # multilingual embeddings
 ollama pull llama3.2:3b              # used for dice/combat prompts and OOC moderation
 sudo systemctl enable --now ollama
 ```
 
-You also need the embedding model `nomic-embed-text-v1.5` in LM Studio (`text-embedding-nomic-embed-text-v1.5`). See [[AI Models]].
+See [[AI Models]] for which model does what and how to fit them in VRAM.
 
 ## 5. GPU stats in Docker (optional)
 
@@ -77,9 +79,12 @@ Note that restarting Docker stops every running container. Containers with resta
 ```bash
 docker compose build monitoring
 docker compose build backend
-docker compose build frontend
+docker compose --profile dev build frontend   # the image is also used to build the production frontend
+./scripts/build-frontend.sh                   # writes frontend/build/, which nginx serves
 ./docker-up.sh
 ```
+
+The backend runs on gunicorn. Only nginx (:80) is reachable from the network; everything else listens on localhost.
 
 On a first start PostgreSQL loads `backend/init_postgresql_schema.sql` (24 tables) automatically. That only happens when the volume is empty.
 
@@ -90,7 +95,7 @@ curl -s localhost:5000/health        # {"database":"connected", ..., "status":"h
 docker compose ps                    # all 7 services up
 ```
 
-Open `http://localhost`, register with your admin invite code, create a campaign, and type `/ai health` in the chat. All three (LM Studio, Ollama, ChromaDB) should say OK.
+Open `http://localhost`, register with your admin invite code (passwords need 12+ characters), create a chronicle (Classic or V5), and type `/ai health` in the chat. All three (LM Studio, Ollama, ChromaDB) should say OK.
 
 ## 8. Reaching it from other devices on your LAN
 
