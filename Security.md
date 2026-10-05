@@ -26,7 +26,7 @@ How logins, sessions and the public site are protected. The full technical descr
 
 ## The public site
 
-The maintainer's instance at `https://srai.srv-box.com` goes through a reverse proxy (TLS, HSTS) to the machine running the stack. There's no extra gate in front of it anymore (removed on 2026-10-04): everything is behind the app's own login, invite-only registration, rate limits and lockouts described above. If you run your own public instance, put HTTPS in front of it the same way.
+If you put an instance on the internet, run it behind a reverse proxy with TLS (and HSTS) on your own domain. There's no extra gate in front of it anymore (removed on 2026-10-04): everything is behind the app's own login, invite-only registration, rate limits and lockouts described above. If you run your own public instance, put HTTPS in front of it the same way.
 
 ## The machine
 
