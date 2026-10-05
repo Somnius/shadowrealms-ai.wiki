@@ -26,7 +26,7 @@ How logins, sessions and the public site are protected. The full technical descr
 
 ## The public site
 
-If you put an instance on the internet, run it behind a reverse proxy with TLS (and HSTS) on your own domain. There's no extra gate in front of it anymore (removed on 2026-10-04): everything is behind the app's own login, invite-only registration, rate limits and lockouts described above. If you run your own public instance, put HTTPS in front of it the same way.
+If you put an instance on the internet, run it behind a reverse proxy with TLS (and HSTS) on your own domain. The app needs no extra gate in front: everything is behind its own login, invite-only registration, rate limits and lockouts described above.
 
 ## The machine
 
