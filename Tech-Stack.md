@@ -1,6 +1,6 @@
 # Tech Stack
 
-Everything ShadowRealms AI runs on, the AI models it uses, and the tools it was built with. Versions are the ones in use at v0.10.0 (2026-10-04). Where they're set: `docker-compose.yml`, `backend/requirements.txt`, `frontend/package.json`, the Dockerfiles.
+Everything ShadowRealms AI runs on, and the AI models it uses. Versions are the ones in use at v0.34.0. Where they're set: `docker-compose.yml`, `backend/requirements.txt`, `frontend/package.json`, the Dockerfiles.
 
 ## AI
 
@@ -8,15 +8,15 @@ Everything ShadowRealms AI runs on, the AI models it uses, and the tools it was 
 
 | Role | Model | Runs on | Notes |
 |---|---|---|---|
-| Storyteller (English) | whatever model LM Studio has loaded (on the maintainer's machine: `llama-krikri-8b-instruct`) | [LM Studio](https://lmstudio.ai), host GPU | Set per role in Admin → AI system |
-| Storyteller (Greek) | `llama-krikri-8b-instruct` (Llama-Krikri by ILSP) | LM Studio | Chosen because it writes clean Greek; Gemma 4 E2B answered Greek prompts in English in tests |
-| Utility (dice, combat helpers) | `llama3.2:3b` | [Ollama](https://ollama.com), host | |
-| Embeddings (memory, rule-book search) | `text-embedding-bge-m3` ([BAAI bge-m3](https://huggingface.co/BAAI/bge-m3)), 1024 dims | LM Studio | Multilingual: English, Greek and across the two |
+| Storyteller (English) | Strata Qwen4-35B-A3B (`strata-qwen4`); with LM Studio, whatever model is loaded | [llama-swap](https://github.com/mostlygeek/llama-swap) behind [opencode-local-gate](https://github.com/Somnius/opencode-local-gate), or [LM Studio](https://lmstudio.ai), host GPU | Set per role in Admin → AI system |
+| Storyteller (Greek) | `llama-krikri-8b-instruct` (Llama-Krikri by ILSP) | llama-swap or LM Studio | Chosen because it writes clean Greek; Gemma 4 E2B answered Greek prompts in English in tests |
+| Utility (dice, combat helpers) | the model of the table's language that's already loaded; `llama3.2:3b` on Docker while `OLLAMA_URL` is set (the default there), off on native | the same model server; [Ollama](https://ollama.com) optional | |
+| Embeddings (memory, rule-book search) | bge-m3 ([BAAI bge-m3](https://huggingface.co/BAAI/bge-m3)), 1024 dims | CPU through llama-swap, or LM Studio | Multilingual: English, Greek and across the two |
 | Chat classifier (OOC moderation, intent) | **Laya** (`laya-shadowrealms-chat`), a fine-tuned mmBERT-base (307M) | CPU, [ONNX Runtime](https://onnxruntime.ai) inside the backend | ~230 ms per message on 4 threads, no GPU |
 | Optional cloud | Anthropic (default `claude-sonnet-5-5`) and OpenAI (default `gpt-6.1-sol`) | Their APIs, with an admin-set key | Off by default; keys stored encrypted |
 | Optional classifier | Typesafe [Jev](https://typesafe.ai) (`jev-latest`) | Typesafe API, with a key | Alternative to Laya |
 
-Fallbacks: cloud → the role's local model → LM Studio's loaded model → Ollama (and back). Details in [AI_SYSTEMS.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/AI_SYSTEMS.md).
+Fallbacks: cloud → the role's local model → the loaded model → Ollama, while `OLLAMA_URL` is set (Docker; off on native) (and back). Details in [AI_SYSTEMS.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/AI_SYSTEMS.md).
 
 ### How Laya was made
 
@@ -44,6 +44,7 @@ Fallbacks: cloud → the role's local model → LM Studio's loaded model → Oll
 | Security | bcrypt 5 (passwords), cryptography 50 (Fernet + HKDF for stored API keys), JWT access tokens (30 min) with HttpOnly refresh cookies |
 | Classifier runtime | onnxruntime 1.30, tokenizers 0.23, numpy 2.5 |
 | Live updates | Server-sent events with one-time tickets |
+| Voice | Piper and Pocket TTS for speech; tinyasr (CPU, native install only) and faster-whisper `large-v3-turbo` (GPU; the only one on Docker) for transcription, picked in Admin → AI system → Speech recognition ([VOICE.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/VOICE.md)) |
 | Dice | Own engines for Classic (oWoD Revised) and V5, rolled on the server |
 
 ## Frontend
@@ -65,8 +66,9 @@ Fallbacks: cloud → the role's local model → LM Studio's loaded model → Oll
 
 | | |
 |---|---|
-| Containers | Docker Compose: nginx, backend, PostgreSQL, Redis, ChromaDB, monitoring; the frontend container only for development (`--profile dev`) |
-| Web server | nginx (`nginx:alpine`): serves the built frontend, proxies `/api`, strict Content-Security-Policy |
+| Containers | Docker Compose: nginx, backend, PostgreSQL, Redis, ChromaDB, monitoring; the `speech` container for the voice (`--profile voice`); the frontend container only for development (`--profile dev`) |
+| Native install | No Docker: uv (python-build-standalone 3.12) venvs, PostgreSQL 16.16 (portable build), Redis 7.4 (built from source), Caddy, static ffmpeg, one folder, no root ([NATIVE.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/NATIVE.md)) |
+| Web server | nginx (`nginx:alpine`) on Docker, Caddy 2.11 on native: serves the built frontend, proxies `/api`, strict Content-Security-Policy |
 | GPU stats | monitoring container (Python 3.11, psutil, GPUtil, nvidia-ml-py) with the NVIDIA container runtime |
 | Public site | an nginx reverse proxy with Let's Encrypt TLS on a separate DietPi box in front of the machine running the stack |
 | Host | Linux (Arch-based Omarchy), AMD Ryzen 9 5950X, NVIDIA RTX 4080 SUPER 16 GB |
@@ -77,15 +79,5 @@ Fallbacks: cloud → the role's local model → LM Studio's loaded model → Oll
 - CodeQL (Python and JavaScript), Dependabot (monthly, majors by hand), secret scanning with push protection, branch protection on `main`.
 - GitHub Wiki and a GitHub Project board for the roadmap.
 - Headless Chromium (over the DevTools protocol) for UI checks and the README screenshots.
-
-## How it was built
-
-The code was written with the help of AI coding tools:
-
-- [Cursor AI](https://cursor.sh)
-- [OpenCode](https://opencode.ai)
-- [Claude Code](https://claude.com/claude-code) with **Claude Opus 5.5** and **Claude Fable 5.1**
-
-In v0.10 every phase was built in its own branch, reviewed twice (the second review by a different model, Claude Fable 5.1), tested in CI, and checked on the running site before it was released. The plans and logs are in [ROADMAP_v0.9.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.9.md) and [ROADMAP_v0.10.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/ROADMAP_v0.10.md).
 
 This page mirrors [`docs/TECH_STACK.md`](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/TECH_STACK.md).

@@ -1,6 +1,6 @@
 # Architecture
 
-Seven containers from `docker-compose.yml`, two LLM servers on the host, and (optionally) a reverse proxy in front for public access.
+Seven containers from `docker-compose.yml`, the model servers on the host, and (optionally) a reverse proxy in front for public access. The same services also run without Docker as plain processes from one folder (the native install, with Caddy instead of nginx and the ports in `settings.env`); see [docs/NATIVE.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/NATIVE.md). Below is the Docker layout.
 
 ```
  internet ──► reverse proxy (TLS) ─────────────► this machine
@@ -16,7 +16,8 @@ Seven containers from `docker-compose.yml`, two LLM servers on the host, and (op
   characters, messages,   bge-m3 embeddings)       lockouts,          system_status.json)   inside backend)
   dice, auth tables)                               SSE tickets)
 
- host: LM Studio :1234 (Storyteller models + bge-m3 embeddings)   Ollama :11434 (llama3.2:3b utility)
+ host: llama-swap behind the local gate (Storyteller models + bge-m3 on the CPU), or LM Studio :1234
+       Ollama :11434 (Docker default while OLLAMA_URL is set, optional)
 ```
 
 Only nginx (:80) is reachable from the network. Postgres, Redis, ChromaDB, monitoring, the frontend dev server and the backend listen on 127.0.0.1 only. (Docker writes its own firewall rules for published ports, so ufw alone doesn't protect them; the compose file binds them to localhost.)
@@ -25,7 +26,7 @@ Only nginx (:80) is reachable from the network. Postgres, Redis, ChromaDB, monit
 
 | Service | Notes |
 |---|---|
-| `nginx` | Host network. `/` → frontend, `/api/` → backend (90 s read timeout for AI replies), the SSE path unbuffered. Trusts `X-Forwarded-For` only from the reverse proxy in front of it. Config in `nginx/nginx.conf` |
+| `nginx` | Host network. `/` → frontend, `/api/` → backend (90 s read timeout for AI replies), the SSE path unbuffered. Trusts `X-Forwarded-For` only from the reverse proxy in front of it (on native, `SR_TRUSTED_PROXY` names that proxy and Caddy does the same job). Config in `nginx/nginx.conf` |
 | `frontend` | Dev profile only (`--profile dev`): the Vite dev server on :3000, and the image `./scripts/build-frontend.sh` builds with. In production nginx serves `frontend/build` directly |
 | `backend` | Flask on **gunicorn** (2 workers × 48 threads, gthread), bound to 127.0.0.1 on the host network so it can reach the host LLMs. `APP_SERVER=flask` gives the old dev server |
 | `postgresql` | Postgres 16. On first start it loads `backend/init_postgresql_schema.sql` |

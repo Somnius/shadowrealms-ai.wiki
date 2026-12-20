@@ -17,7 +17,7 @@ Check `DATABASE_HOST=localhost` in `.env`. The backend is on the host network, s
 
 ## Backend hangs at "Waiting for monitoring service"
 
-The backend waits until the monitoring container has written `data/logs/system_status.json`. Check `docker compose logs monitoring`.
+On Docker the backend waits until the monitoring container has written `data/logs/system_status.json`. Check `docker compose logs monitoring`.
 
 ## `/ai ping` shows "Raw reply: (empty)"
 
@@ -25,7 +25,7 @@ The model is spending its tokens on thinking. Set `LM_STUDIO_REASONING_EFFORT=no
 
 ## Dice or combat prompts return "Error generating response"
 
-Those go to Ollama (`llama3.2:3b`) first and don't fall back. Check `systemctl status ollama` and `ollama list`.
+Those go to the model of the table's language that's already loaded. Check `/ai health` and that the gate (or LM Studio) answers. On Docker, Ollama is tried too while `OLLAMA_URL` is set: check `systemctl status ollama`.
 
 ## `gpu_status` is empty in monitoring
 
@@ -33,15 +33,23 @@ The container can't see the GPU. Install the NVIDIA container toolkit, run `sudo
 
 ## Registration says the invite code is invalid
 
-The code isn't in `backend/invites.json`, or it already reached `max_uses`. See [[Configuration]].
+The code isn't in `backend/invites.json` (Docker) or `~/.local/share/shadowrealms/invites.json` (native), or it already reached `max_uses`. See [[Configuration]].
 
 ## Can't open it from another device
 
-nginx listens on all interfaces, so it's usually the firewall. Allow port 80 from your LAN only. See [[Installation]] step 8.
+nginx listens on all interfaces, so it's usually the firewall. Allow the site's port (80, or 8080 on native) from your LAN only. See [[Installation]] step 8.
 
 ## Changes to `.env` don't apply
 
-`docker compose restart` keeps the old environment. Use `docker compose up -d <service>` to recreate it.
+On Docker, `docker compose restart` keeps the old environment. Use `docker compose up -d <service>` to recreate it. On native, `./site.sh restart` reads `settings.env` again.
+
+## The native install doesn't start, or the site is on the wrong port
+
+Run `./site.sh status` and `./site.sh logs`. The web port is `SR_HTTP_PORT` in `settings.env` (8080 by default). Stop one install before starting the other when they'd share ports. See [docs/NATIVE.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/NATIVE.md).
+
+## Voice messages aren't transcribed
+
+tinyasr is built only if `cargo` is there when you run `native/build.sh --voice`; without it Whisper does all the transcribing. Check Admin → AI system → Speech recognition (`VOICE_STT_ENGINE`), and see [docs/VOICE.md](https://github.com/Somnius/shadowrealms-ai/blob/main/docs/VOICE.md).
 
 ## Backend Python changes don't apply
 
